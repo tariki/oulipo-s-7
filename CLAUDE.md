@@ -8,7 +8,7 @@
   - 辞書: 日本語WordNet 1.1から辞書ビルダー(`server/src/s7builder/`)で変換用辞書(SQLite)を作る
   - 画面: TypeScript + React 19 + Vite(npmで管理、`web/`)
   - テスト: pytest、Vitest + Testing Library、Playwright
-  - ホスティング: 未確定(Cloud Runが候補)。まず手元(Dev Container)で開発する。アプリは特定のクラウドに依存させない(`docs/architecture.md`「手元での開発とホスティングに依存しない作り」)
+  - ホスティング: Cloud Run(2026-11-29に決定。手順は `docs/deploy.md`)。開発は手元(Dev Container)で行う。アプリは特定のクラウドに依存させない(`docs/architecture.md`「手元での開発とホスティングに依存しない作り」)
   - CI: GitHub Actions
 
 ## スペック駆動開発の基本原則

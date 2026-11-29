@@ -488,7 +488,7 @@ deploy/
 └── dependabot.yml             # uv・npm・Docker(ベースイメージ)・GitHub Actions。週1回、groupsでまとめる。SudachiPy・SudachiDictは対象外にする
 ```
 
-- コンテナのビルドとデプロイは、ホスティング先の決定後に `deploy.yml` として加える(`main.yml` の成功を条件にする)
+- コンテナのビルドとデプロイは、公開後の作業で `deploy.yml` として加える(`main.yml` の成功を条件にする。`deploy/cloudrun/cloudbuild.yaml` と `scripts/check-deployment.sh` を使う)
 
 ### Dockerfile
 

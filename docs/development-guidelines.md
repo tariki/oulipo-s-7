@@ -478,7 +478,7 @@ APIは公開する(PRDのF9)ため、互換性のある変更だけを `/api/v1`
 ### ブランチ戦略(GitHub Flow)
 
 ```
-main(常に動く状態。ホスティング先の決定後は、マージするとデプロイされる)
+main(常に動く状態。`deploy.yml` を作った後は、マージするとデプロイされる。それまでは `docs/deploy.md` の手順で手作業でデプロイする)
   ├── feature/gojuon-shifter
   ├── fix/rate-limit-header
   └── docs/glossary-update
@@ -574,7 +574,7 @@ Closes #14
 | プルリクエストのタイトルの形式 | - | ○ | - |
 | 本物の辞書のビルド、報告の一致(`scripts/check-reports.sh`)、スナップショット、性能(サーバー) | - | 辞書に関わるファイルを変えたときだけ(下記。`dictionary.yml`) | ○(`dictionary.yml`) |
 | E2E(画面の性能を含む) | - | - | ○(`main.yml`) |
-| コンテナのビルドとデプロイ | - | - | 別のワークフロー `deploy.yml`(ホスティング先の決定後に作る) |
+| コンテナのビルドとデプロイ | - | - | 別のワークフロー `deploy.yml`(公開後の作業で作る。それまでは `docs/deploy.md` の手順で手作業) |
 
 - **辞書に関わるファイル**: `server/src/s7builder/**`、`server/src/s7/` の `services/`・`repositories/`・`adapters/`・`domain/`・`api/`・`app.py`・`config.py`(スナップショットはAPIの応答で比べるため)、`server/pyproject.toml`、`server/uv.lock`、`server/tests/conftest.py`、`server/tests/snapshot/**`、`server/tests/performance/**`、`data/excluded-lemmas.txt`、`data/wnjpn.db.sha256`、`data/standard-texts/**`、`data/reports/**`、`licenses/wordnet-ja.txt`、`scripts/fetch-wordnet.sh`・`build-dictionary.sh`・`check-reports.sh`、`.github/workflows/dictionary.yml`。これらを変えたプルリクエストでは、別のワークフロー `dictionary.yml` が `paths` の条件で、辞書のビルド、報告の一致、スナップショット、性能(サーバー)を実行する。辞書の更新忘れと結果の変化をマージ前に見つけるため。パスで絞るため、ルールセットの必須チェックには入れない
 - 依存関係を変えたら `scripts/generate-licenses.sh`、APIを変えたら `scripts/generate-api-types.sh` を手元で実行し、結果をコミットする(CIは作り直して差分を確かめるだけ)
@@ -660,7 +660,7 @@ Closes #14
   2. プルリクエストを出し、マージする
   3. マージ後に `main` で動いたワークフローがすべて通ったことを確かめてから、マージのコミットに注釈付きのタグ `v[版]` を付けてプッシュする
   4. `gh release create v[版] --verify-tag` で GitHub の Release を作る。本文は `CHANGELOG.md` のその版の節
-- リリースは公開(デプロイ)とは別。デプロイはホスティング先の決定後に `deploy.yml` で行う
+- リリースは公開(デプロイ)とは別。デプロイは `docs/deploy.md` の手順で行う(`deploy.yml` を作った後は自動)
 
 ## テスト戦略
 
