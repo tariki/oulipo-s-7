@@ -313,7 +313,7 @@ scripts/check-deployment.sh "$URL"
 | 画面 | `/` が HTML で、`Content-Security-Policy` が付いている |
 | 接続元の取り方 | `X-Forwarded-For` の先頭を毎回変えて送っても、同じ接続元として数えられ、上限で429になる(`S7_TRUSTED_PROXY_HOPS` が正しい) |
 
-`/healthz`・`/readyz` は確かめません。Cloud Run では `z` で終わる一部のパスが Google の前段の予約になっていて、外からは404(Google のエラーページ)になるためです。`/readyz` は起動確認(⑧の `--startup-probe`。コンテナに直接届く)の専用で、デプロイが成功したことで辞書の読み込みまで終わっていることが分かります。
+`/healthz`・`/readyz` は確かめません。どちらも起動確認の専用です。`/healthz` は、Cloud Run では Google の前段の予約のパスになっていて、外からは404(Google のエラーページ)になります(`/readyz` は外からも届きます)。⑧の `--startup-probe` はコンテナに直接届くので、デプロイが成功したことで、辞書の読み込みまで終わっていることが分かります。
 
 > 最後の確認で、`/api/v1/meta` の利用制限(1分間に120回)を使い切ります。実行してから1分間は、同じ回線からのアクセスの一部が429になります。
 
@@ -378,7 +378,7 @@ gcloud run services update-traffic "$SERVICE" --region="$REGION" \
 | ⑦でビルドの権限エラーが出る | ⑤-3の権限を確認する。エラーに表示されたサービスアカウントとロールが `s7-build` 以外なら、`--service-account` を付け忘れている |
 | ⑦で `the --mount option requires BuildKit` と出る | `--config=deploy/cloudrun/cloudbuild.yaml` を付けずに実行している(BuildKit が有効にならない) |
 | ⑧で組織のポリシーのエラーが出る(`run.managed.requireInvokerIam`) | 組織のポリシーで、呼び出し元の確認を外すことが禁止されている。組織の管理者に、このプロジェクトだけ例外にしてもらう |
-| `/healthz`・`/readyz` を開くと404(Google のエラーページ)になる | 正常。Cloud Run の予約のパスで、外からは届かない(⑨の補足)。起動確認には使えている |
+| `/healthz` を開くと404(Google のエラーページ)になる | 正常。Cloud Run の予約のパスで、外からは届かない(⑨の補足)。起動確認には `/readyz` を使っている |
 | ⑧で起動確認が失敗する(`STARTUP HTTP probe failed`) | 30秒以内に辞書の読み込みが終わっていない。ログで、辞書の読み込みのエラー(`ERROR`)が出ていないか、`--cpu-boost` と `--memory=1Gi` が付いているかを確かめる |
 | ③で「display name contains invalid characters」と出る | 表示名に `+` などの使えない文字がある。英数字・空白・ハイフンだけにする |
 | ⑨の接続元の確認が失敗する | `S7_TRUSTED_PROXY_HOPS` が1になっているか確認する(`gcloud run services describe "$SERVICE" --region="$REGION"`)。それでも失敗するなら、アプリの `WARNING`(接続元を取れなかった)がログに出ていないか見る |
