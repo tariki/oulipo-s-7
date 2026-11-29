@@ -1,0 +1,25 @@
+# Cloud Build でアプリのイメージを作り、Artifact Registry に置く(docs/deploy.md「⑦ イメージをビルドする」)。
+#
+#   gcloud builds submit --config=deploy/cloudrun/cloudbuild.yaml --region=asia-northeast1 \
+#     --service-account=projects/<PROJECT_ID>/serviceAccounts/s7-build@<PROJECT_ID>.iam.gserviceaccount.com \
+#     --substitutions=_IMAGE=asia-northeast1-docker.pkg.dev/<PROJECT_ID>/s7-maker/s7-maker,_TAG=$(git rev-parse --short HEAD) .
+#
+# Dockerfile が BuildKit の機能(RUN --mount)を使うため、DOCKER_BUILDKIT=1 を付けてビルドする。
+# のちに deploy.yml(GitHub Actions からのデプロイ)からも同じ設定を使う。
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    env:
+      - DOCKER_BUILDKIT=1
+    args: ["build", "--tag", "${_IMAGE}:${_TAG}", "."]
+
+# ビルドが成功したら push する
+images:
+  - "${_IMAGE}:${_TAG}"
+
+# 日本語WordNetの取得、npm ci、変換用辞書のビルドを含むため、既定の10分より長くする
+timeout: 1800s
+
+options:
+  # 自分で作ったサービスアカウント(s7-build)でビルドするときは、ログの置き場所の指定が要る
+  logging: CLOUD_LOGGING_ONLY
