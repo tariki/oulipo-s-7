@@ -58,4 +58,17 @@ describe('AboutPage', () => {
       'https://github.com/tariki/oulipo-s-7',
     );
   });
+
+  it('プライバシーポリシーに、ホスティング先が残すアクセスの記録と保存期間を書く', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <AboutPage />
+      </MemoryRouter>,
+    );
+
+    const privacy = container.querySelector('#privacy');
+    expect(privacy).toHaveTextContent('Google Cloud(Cloud Run)で動いています');
+    expect(privacy).toHaveTextContent('接続元IPアドレス');
+    expect(privacy).toHaveTextContent('30日間保存します');
+  });
 });

@@ -8,6 +8,14 @@
 
 ## [未リリース]
 
+### 追加
+
+- **Cloud Run へのデプロイ手順**: 手順書 `docs/deploy.md`、Cloud Build の設定(`deploy/cloudrun/`)、デプロイした版を URL で確かめるスクリプト `scripts/check-deployment.sh` を追加しました(#47)
+
+### 変更
+
+- 「このアプリについて」のプライバシーポリシーに、ホスティング先の Google Cloud(Cloud Run)が残すアクセスの記録(接続元IPアドレスなど)と、その保存期間(30日)を書きました(#47)
+
 ### セキュリティ
 
 - サーバーが使うライブラリ opentelemetry-api を 1.45.2 に上げ、既知の脆弱性(CVE-2026-126360)を修正しました(#48)

@@ -153,6 +153,10 @@ export function AboutPage() {
             <li>
               利用制限のため、接続元IPアドレスを直近1分間だけメモリに持ちます。アプリのログには出しません。
             </li>
+            <li>
+              このアプリはGoogle Cloud(Cloud Run)で動いています。Google
+              Cloudが、アクセスの記録(接続元IPアドレス、ブラウザの情報(User-Agent)、参照元、アクセスしたURL、日時)を自動で残し、30日間保存します。開発者は、障害の調査のためにだけこれを見ます。
+            </li>
           </ul>
         </section>
       </main>

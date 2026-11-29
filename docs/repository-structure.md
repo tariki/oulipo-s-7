@@ -25,7 +25,7 @@ oulipo-s-7/
 ├── scripts/                   # 開発・ビルド用のスクリプト
 ├── tools/
 │   └── analysis/              # 辞書データの計測スクリプト(architecture.mdの検証結果)
-├── deploy/                    # ホスティング先の設定(ホスティング先の決定後に作る。候補: Cloud Run)
+├── deploy/                    # ホスティング先(Cloud Run)の設定。手順は docs/deploy.md
 ├── .github/                   # GitHub Actions、Dependabot、テンプレート
 ├── .devcontainer/             # 開発環境(Dev Container)
 ├── docs/                      # 永続ドキュメント(images/ は README の画面の画像)
@@ -449,6 +449,7 @@ licenses/
 | `generate-api-types.sh` | `export-openapi.py` の出力から、openapi-typescript で `web/src/api/generated/schema.d.ts` を作る |
 | `generate-licenses.sh` | Python(実行時の依存関係のみ)とnpm(画面に含まれる依存関係のみ)のライセンス一覧と、各パッケージのライセンスファイル(LICENSE・NOTICEなど)の全文を `licenses/generated/` に作る。中で `list-python-licenses.py`(`importlib.metadata`)と `list-npm-licenses.mjs`(各パッケージの `package.json`)を使う |
 | `dev.sh` | 開発時にサーバー(Uvicorn)と画面(Viteの開発サーバー)を同時に起動する |
+| `check-deployment.sh` | デプロイした版をURLだけで確かめる。辞書の読み込み後の変換とスナップショット(`wagahai`・五十音順)との一致、画面のCSP、`X-Forwarded-For` の先頭を偽装しても利用制限を回避できないこと(`docs/deploy.md`「⑨ 動作を確かめる」) |
 | `smoke-test-image.sh` | Dockerのイメージを起動し、`PORT` での待ち受け、辞書の読み込み後の変換、画面のCSP、root以外での実行、要らないもの(`wnjpn.db`・Node.js・辞書ビルダー・uv)が無いこと、1GB以下を確かめる(`docker.yml` と、Dockerのあるホスト側で使う) |
 | `check.sh` | リント、整形の確認、型チェック、依存の向きの検査、ユニット・統合テストとカバレッジ、画面のビルド、ShellCheckをまとめて実行する(内容は開発ガイドライン「手元で確かめることとCI」) |
 
@@ -469,9 +470,10 @@ licenses/
 ### deploy/ と .github/
 
 ```
-deploy/                        # ホスティング先の決定後に作る
+deploy/
 └── cloudrun/
-    └── service.yaml           # 例: Cloud Runにした場合の設定(台数、メモリ、同時リクエスト数、タイムアウト)
+    ├── cloudbuild.yaml        # Cloud Buildでイメージを作る設定(BuildKitを有効にする。Dockerfileが RUN --mount を使うため)
+    └── cleanup-policy.json    # Artifact Registryのクリーンアップポリシー(直近3つのイメージを残す)
 
 .github/
 ├── workflows/
@@ -514,6 +516,7 @@ architecture.mdのマルチステージビルドに対応する。リポジト�
 - `repository-structure.md`: リポジトリ構造定義書(本ドキュメント)
 - `development-guidelines.md`: 開発ガイドライン
 - `glossary.md`: 用語集
+- `deploy.md`: Cloud Runのデプロイ手順(初めてGoogle Cloudを使う人向けに、手順とその意味)
 - `ideas/`: 壁打ち・調査メモ(下書き)
 
 ## ファイル配置規則
@@ -557,7 +560,7 @@ architecture.mdのマルチステージビルドに対応する。リポジト�
 | 画面の依存関係 | `web/package.json` | |
 | 画面のツール設定 | `web/` 直下 | `vite.config.ts`、`eslint.config.js` など |
 | 実行時の設定 | 環境変数(`S7_` で始める。`PORT` だけは例外) | `server/src/s7/config.py` で読む。一覧はarchitecture.md「環境変数」。`.env` はGit管理外 |
-| ホスティング先 | `deploy/[ホスティング先]/` | 決定後に作る |
+| ホスティング先 | `deploy/cloudrun/` | Cloud Runのサービスの設定値(台数、メモリなど)はファイルにせず、`docs/deploy.md` の `gcloud run deploy` のフラグで渡す(トラフィックなしのデプロイと切り替えを単純にするため) |
 
 ## 命名規則
 
