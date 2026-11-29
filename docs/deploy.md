@@ -262,7 +262,7 @@ gcloud run deploy "$SERVICE" \
   --min-instances=0 \
   --max-instances=3 \
   --cpu-boost \
-  --startup-probe=httpGet.path=/healthz \
+  --startup-probe=httpGet.path=/readyz,periodSeconds=1,failureThreshold=30,timeoutSeconds=1 \
   --set-env-vars=S7_TRUSTED_PROXY_HOPS=1 \
   --no-invoker-iam-check \
   --no-traffic \
@@ -275,7 +275,7 @@ gcloud run deploy "$SERVICE" \
 | `--min-instances=0` | アクセスが無いときはサーバーを0台にして、費用をかけない |
 | `--max-instances=3` | 3台までに抑える。利用制限は台数ごとに数えるため、実際の上限が3倍を超えないようにする |
 | `--cpu-boost` | 起動の間だけ CPU を増やし、コールドスタートを短くする |
-| `--startup-probe` | `/healthz` が応答したら起動したとみなす。辞書の読み込みは待たない(画面を先に配信するため) |
+| `--startup-probe` | `/readyz` が200を返したら(変換用辞書の読み込みが終わったら)起動したとみなす。1秒ごとに、30秒まで確かめる。Cloud Run は起動確認が通るまでの間だけ CPU を十分に割り当てるため、辞書の読み込みをその間に済ませる(`architecture.md`「コールドスタート対策」) |
 | `S7_TRUSTED_PROXY_HOPS=1` | Cloud Run は `X-Forwarded-For` の末尾に実際の接続元を足して渡す。末尾から1番目を接続元として使う |
 | `--no-invoker-iam-check` | ログインなしで誰でも使えるようにする(一般公開)。下の補足を参照 |
 | `--no-traffic` / `--tag=candidate` | 新しい版に利用者のリクエストを流さず、確認用の URL だけを発行する(⑨で確かめてから⑩で切り替える) |
@@ -313,7 +313,7 @@ scripts/check-deployment.sh "$URL"
 | 画面 | `/` が HTML で、`Content-Security-Policy` が付いている |
 | 接続元の取り方 | `X-Forwarded-For` の先頭を毎回変えて送っても、同じ接続元として数えられ、上限で429になる(`S7_TRUSTED_PROXY_HOPS` が正しい) |
 
-`/healthz` は確かめません。Cloud Run では `z` で終わる一部のパスが Google の前段の予約になっていて、外からは404(Google のエラーページ)になるためです。`/healthz` は起動確認(⑧の `--startup-probe`。コンテナに直接届く)の専用で、デプロイが成功したことで応答していることが分かります。
+`/healthz`・`/readyz` は確かめません。Cloud Run では `z` で終わる一部のパスが Google の前段の予約になっていて、外からは404(Google のエラーページ)になるためです。`/readyz` は起動確認(⑧の `--startup-probe`。コンテナに直接届く)の専用で、デプロイが成功したことで辞書の読み込みまで終わっていることが分かります。
 
 > 最後の確認で、`/api/v1/meta` の利用制限(1分間に120回)を使い切ります。実行してから1分間は、同じ回線からのアクセスの一部が429になります。
 
@@ -378,7 +378,8 @@ gcloud run services update-traffic "$SERVICE" --region="$REGION" \
 | ⑦でビルドの権限エラーが出る | ⑤-3の権限を確認する。エラーに表示されたサービスアカウントとロールが `s7-build` 以外なら、`--service-account` を付け忘れている |
 | ⑦で `the --mount option requires BuildKit` と出る | `--config=deploy/cloudrun/cloudbuild.yaml` を付けずに実行している(BuildKit が有効にならない) |
 | ⑧で組織のポリシーのエラーが出る(`run.managed.requireInvokerIam`) | 組織のポリシーで、呼び出し元の確認を外すことが禁止されている。組織の管理者に、このプロジェクトだけ例外にしてもらう |
-| `/healthz` を開くと404(Google のエラーページ)になる | 正常。Cloud Run の予約のパスで、外からは届かない(⑨の補足)。起動確認には使えている |
+| `/healthz`・`/readyz` を開くと404(Google のエラーページ)になる | 正常。Cloud Run の予約のパスで、外からは届かない(⑨の補足)。起動確認には使えている |
+| ⑧で起動確認が失敗する(`STARTUP HTTP probe failed`) | 30秒以内に辞書の読み込みが終わっていない。ログで、辞書の読み込みのエラー(`ERROR`)が出ていないか、`--cpu-boost` と `--memory=1Gi` が付いているかを確かめる |
 | ③で「display name contains invalid characters」と出る | 表示名に `+` などの使えない文字がある。英数字・空白・ハイフンだけにする |
 | ⑨の接続元の確認が失敗する | `S7_TRUSTED_PROXY_HOPS` が1になっているか確認する(`gcloud run services describe "$SERVICE" --region="$REGION"`)。それでも失敗するなら、アプリの `WARNING`(接続元を取れなかった)がログに出ていないか見る |
 | ⑨の起動待ちで時間切れになる | ログで辞書の読み込みのエラーを探す(読み込みに失敗するとプロセスが終了し、Cloud Run が再起動を繰り返す)。`--memory` が1Gi未満になっていないか確認する |

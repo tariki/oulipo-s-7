@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from s7.config import load_settings
+from s7.domain.limits import AUXILIARY_REQUESTS_PER_MINUTE
 
 
 def test_healthz_returns_ok(make_app: Callable[..., FastAPI]) -> None:
@@ -29,6 +30,21 @@ def test_healthz_is_not_in_openapi(make_app: Callable[..., FastAPI]) -> None:
 
     # Then: API仕様書には載せない
     assert "/healthz" not in spec["paths"]
+    assert "/readyz" not in spec["paths"]
+
+
+def test_probes_are_not_rate_limited(client: TestClient) -> None:
+    """起動確認は1秒ごとに届くため、利用制限(画面の補助の枠)に数えない。"""
+    # When: 画面の補助の枠を超える回数を送る
+    statuses = {
+        client.get(path).status_code
+        for path in ("/readyz", "/healthz")
+        for _ in range(AUXILIARY_REQUESTS_PER_MINUTE + 1)
+    }
+
+    # Then
+    assert statuses == {200}
+    assert client.get("/api/v1/meta").status_code == 200  # 画面の補助の枠も減っていない
 
 
 def test_startup_and_shutdown_are_logged_as_json(

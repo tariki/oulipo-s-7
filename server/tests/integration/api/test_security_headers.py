@@ -16,6 +16,7 @@ COMMON = {
         ("GET", "/api/v1/meta", 200),
         ("GET", "/api/v1/senses?lemma=存在しない", 404),
         ("GET", "/healthz", 200),
+        ("GET", "/readyz", 200),
     ],
 )
 def test_api_responses_have_security_headers_and_no_store(

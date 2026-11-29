@@ -11,10 +11,12 @@
 ### 追加
 
 - **Cloud Run へのデプロイ手順**: 手順書 `docs/deploy.md`、Cloud Build の設定(`deploy/cloudrun/`)、デプロイした版を URL で確かめるスクリプト `scripts/check-deployment.sh` を追加しました(#47)
+- **起動確認用の `GET /readyz`**: 変換用辞書の読み込みが終わってから200を返します。Cloud Run の起動確認をこれに向け、サーバーが台数0から起動するときに、辞書の読み込みを起動の間に済ませるようにしました(API仕様書には載りません)
 
 ### 変更
 
 - 「このアプリについて」のプライバシーポリシーに、ホスティング先の Google Cloud(Cloud Run)が残すアクセスの記録(接続元IPアドレスなど)と、その保存期間(30日)を書きました(#47)
+- ホスティング先を Cloud Run に決め、公開しました。手順書を、作業で分かったことに合わせて直しました。Cloud Run では `/healthz` に外から届かないため、`scripts/check-deployment.sh` の確認から外しました
 
 ### セキュリティ
 

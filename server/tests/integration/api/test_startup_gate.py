@@ -40,6 +40,9 @@ def test_api_returns_503_while_loading(
             assert response.headers["Retry-After"] == "1"
             assert response.json()["error"]["code"] == "SERVICE_STARTING"
         assert client.get("/healthz").status_code == 200  # 起動確認は読み込みを待たない
+        # 起動確認用の /readyz は、読み込み中は503(StartupGate の形式ではなく自分の形式)
+        readyz = client.get("/readyz")
+        assert (readyz.status_code, readyz.json()) == (503, {"status": "starting"})
         # 辞書を使わない /api/v1/events は503にしない(ルーターはフェーズBで作る)
         assert client.post("/api/v1/events", json={}).status_code != 503
 
@@ -48,6 +51,8 @@ def test_api_returns_503_while_loading(
         assert app.state.ready.wait(timeout=5)
 
         # Then
+        readyz = client.get("/readyz")
+        assert (readyz.status_code, readyz.json()) == (200, {"status": "ready"})
         assert client.get("/api/v1/meta").status_code == 200
         assert (
             client.post("/api/v1/transform", json={"text": "猫", "mode": "gojuon"}).status_code

@@ -445,7 +445,10 @@ def get_meta() -> MetaResponse: ...
 
 #### HealthRouter
 
-**責務**: `GET /healthz`。HTTPが応答できれば200を返す(辞書の読み込み中も200。ホスティング先の起動確認用で、API仕様書には載せない)
+**責務**: 起動確認の経路。どちらもAPI仕様書には載せず、`/api/` の外に置く(利用制限・StartupGate・リクエストログの対象にしない)
+
+- `GET /healthz`: HTTPが応答できれば200(`{"status": "ok"}`)。辞書の読み込み中も200
+- `GET /readyz`: 変換用辞書の読み込みが終わっていれば200(`{"status": "ready"}`)、終わる前は503(`{"status": "starting"}`)。ホスティング先の起動確認(Cloud Runのstartup probe)に使う。起動確認が通るまでの間にCPUが十分に割り当てられるホスティング先で、辞書の読み込みをその間に済ませるため(`docs/architecture.md`「コールドスタート対策」)
 
 #### ミドルウェアと処理の順番
 

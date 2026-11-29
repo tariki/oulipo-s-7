@@ -69,6 +69,7 @@ def test_non_api_paths_are_not_logged_as_request(
     capsys: pytest.CaptureFixture[str], client: TestClient
 ) -> None:
     client.get("/healthz")
+    client.get("/readyz")
 
     assert [e for e in _entries(capsys) if e["kind"] == "request"] == []
 

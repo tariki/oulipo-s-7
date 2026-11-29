@@ -1,6 +1,7 @@
 """辞書の読み込み中は503(SERVICE_STARTING)を返す(StartupGate)。
 
-/api/v1/events は辞書を使わないため起動中も受け付ける。/healthz と画面の配信も止めない
+/api/v1/events は辞書を使わないため起動中も受け付ける。/healthz・/readyz と画面の配信も止めない
+(/readyz は自分で読み込み中を503にする。routers/health.py)
 (docs/architecture.md「コールドスタート対策」)。
 """
 

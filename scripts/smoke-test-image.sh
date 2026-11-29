@@ -5,7 +5,7 @@
 #   docker build -t s7-maker .
 #   scripts/smoke-test-image.sh s7-maker
 #
-# 確かめること: PORT で待ち受けを変えられる、辞書の読み込み後に変換できる、画面に CSP が付く、
+# 確かめること: PORT で待ち受けを変えられる、辞書の読み込み後に /readyz が200になり変換できる、画面に CSP が付く、
 # root 以外で動く、実行に要らないもの(日本語WordNet・Node.js・辞書ビルダー・uv)が入っていない、
 # イメージが1GB以下(docs/architecture.md「コンテナのビルド」「性能の目標」)。
 set -euo pipefail
@@ -46,6 +46,9 @@ echo "準備ができました($((SECONDS - started))秒)"
 
 [[ "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/healthz")" == 200 ]] ||
   fail "/healthz が200ではありません"
+# 起動確認(Cloud Run の startup probe)に使う。辞書の読み込み後は200
+[[ "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/readyz")" == 200 ]] ||
+  fail "/readyz が200ではありません"
 
 replaced="$(curl -s -X POST "$BASE/api/v1/transform" \
   -H 'Content-Type: application/json' \
