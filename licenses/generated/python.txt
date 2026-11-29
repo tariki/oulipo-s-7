@@ -3,12 +3,12 @@ annotated-doc 0.0.5 MIT
 annotated-types 0.8.0 MIT
 anyio 4.15.1 MIT
 click 8.5.0 BSD-3-Clause
-fastapi 0.162.0 MIT
+fastapi 0.163.0 MIT
 h11 0.16.0 MIT
 idna 3.20 BSD-3-Clause
 opentelemetry-api 1.45.2 Apache-2.0
-pydantic 2.14.1 MIT
-pydantic_core 2.50.1 MIT
+pydantic 2.14.3 MIT
+pydantic_core 2.50.4 MIT
 starlette 1.7.0 BSD-3-Clause
 sudachidict-core 20261015 Apache-2.0
 SudachiPy 0.7.0 Apache-2.0
@@ -118,7 +118,7 @@ LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
 NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-===== fastapi 0.162.0: LICENSE =====
+===== fastapi 0.163.0: LICENSE =====
 
 The MIT License (MIT)
 
@@ -405,7 +405,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    See the License for the specific language governing permissions and
    limitations under the License.
 
-===== pydantic 2.14.1: LICENSE =====
+===== pydantic 2.14.3: LICENSE =====
 
 The MIT License (MIT)
 
@@ -429,7 +429,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-===== pydantic_core 2.50.1: LICENSE =====
+===== pydantic_core 2.50.4: LICENSE =====
 
 The MIT License (MIT)
 
