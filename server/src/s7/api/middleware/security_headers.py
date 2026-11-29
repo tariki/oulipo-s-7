@@ -19,11 +19,13 @@ _CONTENT_SECURITY_POLICY: Final = "default-src 'self'"
 _NO_STORE: Final = "no-store"
 _IMMUTABLE: Final = "public, max-age=31536000, immutable"
 _NO_CACHE: Final = "no-cache"
+# 起動確認の経路(routers/health.py)。API と同じく no-store にし、CSP は付けない
+_PROBE_PATHS: Final = frozenset({"/healthz", "/readyz"})
 
 
 def cache_control_for(path: str) -> str | None:
     """パスに付ける Cache-Control。API仕様書には付けない(None)。"""
-    if path.startswith("/api/v1/") or path == "/healthz":
+    if path.startswith("/api/v1/") or path in _PROBE_PATHS:
         return _NO_STORE
     if path.startswith("/api/"):
         return None
@@ -35,7 +37,7 @@ def cache_control_for(path: str) -> str | None:
 
 def _is_screen(path: str) -> bool:
     """画面(静的ファイル)のパスか。APIと起動確認には CSP を付けない。"""
-    return not path.startswith("/api/") and path != "/healthz"
+    return not path.startswith("/api/") and path not in _PROBE_PATHS
 
 
 class SecurityHeadersMiddleware:

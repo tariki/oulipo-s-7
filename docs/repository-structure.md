@@ -64,7 +64,7 @@ server/src/s7/
 │   │   ├── meta.py                # GET /api/v1/meta
 │   │   ├── events.py              # POST /api/v1/events(解析用)
 │   │   ├── docs.py                # GET /api/docs(Swagger UI に画面と同じ見出しの帯を付ける)
-│   │   └── health.py              # GET /healthz
+│   │   └── health.py              # GET /healthz、GET /readyz(起動確認)
 │   ├── schemas/                   # Pydanticのリクエスト・レスポンスの型(キー名はcamelCase)
 │   │   ├── base.py                # CamelModel(キー名をcamelCaseに変換する共通の基底クラス)
 │   │   ├── transform.py
@@ -488,7 +488,7 @@ deploy/
 └── dependabot.yml             # uv・npm・Docker(ベースイメージ)・GitHub Actions。週1回、groupsでまとめる。SudachiPy・SudachiDictは対象外にする
 ```
 
-- コンテナのビルドとデプロイは、ホスティング先の決定後に `deploy.yml` として加える(`main.yml` の成功を条件にする)
+- コンテナのビルドとデプロイは、公開後の作業で `deploy.yml` として加える(`main.yml` の成功を条件にする。`deploy/cloudrun/cloudbuild.yaml` と `scripts/check-deployment.sh` を使う)
 
 ### Dockerfile
 
