@@ -4,7 +4,7 @@
 #
 #   scripts/check-deployment.sh https://candidate---s7-maker-xxxxx-an.a.run.app
 #
-# 確かめること(/healthz・/readyz は外から届かないため除く。下のコメント):辞書の読み込み後に変換できる、変換結果がスナップショットと一致する、画面に CSP が付く、
+# 確かめること(起動確認の /healthz・/readyz は除く。下のコメント):辞書の読み込み後に変換できる、変換結果がスナップショットと一致する、画面に CSP が付く、
 # X-Forwarded-For の先頭を偽装しても利用制限を回避できない(S7_TRUSTED_PROXY_HOPS が正しい)。
 # イメージの中身(root 以外で動く、要らないものが無い、大きさ)は scripts/smoke-test-image.sh で確かめる。
 #
@@ -40,8 +40,9 @@ until [[ "$(status_of "$BASE/api/v1/meta")" == 200 ]]; do
 done
 echo "準備ができました($((SECONDS - started))秒)"
 
-# /healthz・/readyz は確かめない。Cloud Run では z で終わる一部のパスが Google の前段の予約で、外からは404になる。
-# /readyz は起動確認(startup probe。コンテナに直接届く)の専用で、デプロイが成功したことで辞書の読み込みまで終わったと分かる
+# /healthz・/readyz は確かめない(起動確認の専用)。/healthz は Cloud Run では Google の前段の予約のパスで、
+# 外からは404になる(/readyz は届く)。startup probe(/readyz)はコンテナに直接届くため、デプロイが成功したことで
+# 辞書の読み込みまで終わったと分かる。辞書の準備は上の /api/v1/meta の200でも確かめている
 
 # 標準の文章を変換し、スナップショット(server/tests/snapshot/)の変換後の文章と名詞ごとの結果を比べる
 python3 -I - "$BASE" "$ROOT" "$SNAPSHOT_NAME" "$SNAPSHOT_MODE" <<'PYTHON' || fail "変換結果がスナップショットと違います"
