@@ -15,13 +15,13 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-  "httpx2>=2.16.0",
-  "import-linter>=2.16",
+  "httpx2>=2.16.2",
+  "import-linter>=2.17",
   "mypy>=2.4.1",
   "pip-audit>=2.9",
   "pytest>=9.2.0",
   "pytest-cov>=7.0",
-  "ruff>=0.17.5",
+  "ruff>=0.17.6",
 ]
 
 [build-system]
