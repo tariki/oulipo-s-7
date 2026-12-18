@@ -2,6 +2,8 @@
 
 文章中の名詞を、辞書でN個先の名詞に置き換えるWebアプリです。ウリポ(OuLiPo、潜在文学工房)の言葉遊び「S+7」を、日本語の文章で試せます。
 
+**公開中**: https://s7-maker-587760694432.asia-northeast1.run.app/ (Google Cloud の Cloud Run で動かしています。しばらく使われていないと、最初の表示に10秒ほどかかります)
+
 ![変換画面。入力した文章の名詞が、辞書で7つ先の名詞に置き換わっている](docs/images/screenshot.png)
 
 > ウリポとは関係の無い、個人による非公式のアプリです。
@@ -19,7 +21,7 @@
 ## Web API
 
 ```bash
-curl -X POST http://localhost:8000/api/v1/transform \
+curl -X POST https://s7-maker-587760694432.asia-northeast1.run.app/api/v1/transform \
   -H 'Content-Type: application/json' \
   -d '{"text": "吾輩は猫である。名前はまだ無い。", "mode": "gojuon", "n": 7}'
 ```
@@ -36,7 +38,7 @@ curl -X POST http://localhost:8000/api/v1/transform \
 }
 ```
 
-`mode` は `gojuon`(五十音順)か `concept`(概念版)です。エンドポイントの一覧、エラーコード、利用制限は、サーバーを起動して API仕様書(`/api/docs`)を見てください。結果を公開する場合は、応答の `meta.attribution`(辞書の出典)を表示してください。
+`mode` は `gojuon`(五十音順)か `concept`(概念版)です。エンドポイントの一覧、エラーコード、利用制限は、[API仕様書](https://s7-maker-587760694432.asia-northeast1.run.app/api/docs)を見てください。手元のサーバーでは、URLを `http://localhost:8000` に読み替えます。結果を公開する場合は、応答の `meta.attribution`(辞書の出典)を表示してください。
 
 ## セットアップ
 
@@ -99,6 +101,7 @@ docker run --rm -p 8000:8000 s7-maker   # http://localhost:8000
 | [リポジトリ構造定義書](docs/repository-structure.md) | ディレクトリとファイルの置き場所、依存の向き |
 | [開発ガイドライン](docs/development-guidelines.md) | コーディング規約、Git運用、テスト、手元の確認とCI |
 | [用語集](docs/glossary.md) | このプロジェクトの用語 |
+| [デプロイ手順書](docs/deploy.md) | Cloud Run での公開と更新、戻し方 |
 
 ## ライセンスとクレジット
 
