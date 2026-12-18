@@ -8,9 +8,12 @@
 
 ## [未リリース]
 
+## [0.3.1] - 2026-12-18
+
 ### 変更
 
-- README に公開URL(Cloud Run)を書き、Web API の例と API仕様書の案内を公開URLで試せるようにしました
+- README に公開URL(Cloud Run)を書き、Web API の例と API仕様書の案内を公開URLで試せるようにしました(#60)
+- サーバーのライブラリ(FastAPI 0.165、Pydantic 2.14.4、Uvicorn 0.55)と、コンテナのベースイメージ(Python 3.13.18、Node.js 24.22.3)を更新しました。動作と変換結果は変わりません(#61、#62)
 
 ## [0.3.0] - 2026-11-30
 
@@ -60,7 +63,8 @@
 - Docker のイメージ(#21)
 - MIT ライセンス(辞書データと依存ライブラリは、それぞれのライセンス)(#20)
 
-[未リリース]: https://github.com/tariki/oulipo-s-7/compare/v0.3.0...HEAD
+[未リリース]: https://github.com/tariki/oulipo-s-7/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/tariki/oulipo-s-7/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/tariki/oulipo-s-7/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/tariki/oulipo-s-7/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/tariki/oulipo-s-7/releases/tag/v0.1.0
