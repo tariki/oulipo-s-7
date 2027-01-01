@@ -8,9 +8,15 @@
 
 ## [未リリース]
 
+## [0.3.2] - 2027-01-01
+
+### 変更
+
+- サーバーのライブラリ(FastAPI 0.168、Uvicorn 0.56)と、画面のライブラリ(React Router 8.5.4)を更新しました。動作と変換結果は変わりません(#70、#71)
+
 ### 修正
 
-- サーバーのログを `exc_info=False` を付けて出すと、ログの整形がエラーになり、そのログが出なかった不具合を直しました
+- サーバーのログを `exc_info=False` を付けて出すと、ログの整形がエラーになり、そのログが出なかった不具合を直しました(#75)
 
 ## [0.3.1] - 2026-12-18
 
@@ -67,7 +73,8 @@
 - Docker のイメージ(#21)
 - MIT ライセンス(辞書データと依存ライブラリは、それぞれのライセンス)(#20)
 
-[未リリース]: https://github.com/tariki/oulipo-s-7/compare/v0.3.1...HEAD
+[未リリース]: https://github.com/tariki/oulipo-s-7/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/tariki/oulipo-s-7/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/tariki/oulipo-s-7/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/tariki/oulipo-s-7/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/tariki/oulipo-s-7/compare/v0.1.0...v0.2.0
