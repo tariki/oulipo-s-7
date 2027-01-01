@@ -4,7 +4,14 @@ import re
 
 import pytest
 
-from s7.logging_config import configure_logging, log_app, log_error, log_event, log_request
+from s7.logging_config import (
+    LogFormat,
+    configure_logging,
+    log_app,
+    log_error,
+    log_event,
+    log_request,
+)
 
 ISO_UTC = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
 
@@ -175,6 +182,24 @@ def test_exception_logs_type_and_stack_without_message(capsys: pytest.CaptureFix
     assert entry["exceptionType"] == "ValueError"
     assert isinstance(entry["stack"], list)
     assert entry["stack"]
+
+
+@pytest.mark.parametrize("log_format", ["json", "text"])
+def test_exc_info_false_logs_without_exception_fields(
+    capsys: pytest.CaptureFixture[str], log_format: LogFormat
+) -> None:
+    # Given
+    configure_logging(log_format, "INFO")
+
+    # When: 外部ライブラリが exc_info=False を渡す(LogRecord.exc_info が False になる)
+    logging.getLogger("uvicorn.error").error("例外なし", exc_info=False)
+
+    # Then: 整形で落ちずに1行出て、例外の項目を持たない
+    captured = capsys.readouterr()
+    assert captured.out.count("\n") == 1
+    assert "例外なし" in captured.out
+    assert "exceptionType" not in captured.out
+    assert "Logging error" not in captured.err
 
 
 def test_log_request_has_request_fields(capsys: pytest.CaptureFixture[str]) -> None:

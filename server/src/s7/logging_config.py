@@ -192,11 +192,13 @@ def _to_entry(record: logging.LogRecord) -> dict[str, object]:
         kind=getattr(record, _KIND_ATTR, "app"),
         message=record.getMessage(),
     )
-    if record.exc_info is not None and record.exc_info[0] is not None:
-        # 例外のメッセージには入力値が入りうるため、型と場所だけを出す
+    # exc_info は None・False(exc_info=False で出したとき)・タプルのどれか
+    if record.exc_info:
         exc_type, _, exc_traceback = record.exc_info
-        entry["exceptionType"] = exc_type.__name__
-        entry["stack"] = _format_stack(exc_traceback)
+        if exc_type is not None:
+            # 例外のメッセージには入力値が入りうるため、型と場所だけを出す
+            entry["exceptionType"] = exc_type.__name__
+            entry["stack"] = _format_stack(exc_traceback)
     return entry
 
 
