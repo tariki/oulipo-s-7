@@ -441,7 +441,7 @@ Cloud Loggingで、構造化ログ(機能設計書「ログの形式」)から�
 - 実行用のイメージには、`wnjpn.db`、Node.js、辞書ビルダー、開発用の依存関係、uv を入れない
 - 実行ユーザーはroot以外にする
 - ベースイメージは、タグとダイジェスト(`@sha256:...`)の両方で固定する。更新はDependabot(Dockerの更新)のプルリクエストで行う
-- 版: `node:24.22.1-trixie-slim`、`python:3.13.17-trixie`、`python:3.13.17-slim-trixie`、`ghcr.io/astral-sh/uv:0.13.7`(uv は公開から2週間以上たった版)。Dependabot は Python を3.13、Node.js を24に留める
+- 版: 今の版は `Dockerfile` の `FROM` を見る(ここには書かない。Dependabot が上げるたびにずれるため)。イメージは `node`(slim)、`python`(辞書のビルドは通常版、実行用は slim)、`ghcr.io/astral-sh/uv` の3つ。Dependabot は公開から14日たった版だけを提案し(`cooldown`)、Python を3.13、Node.js を24に留める(`.github/dependabot.yml` の `ignore`)
 - 確認: `.github/workflows/docker.yml` がイメージをビルドし、`scripts/smoke-test-image.sh` で起動して確かめる(`PORT` での待ち受け、辞書の読み込み後の変換、画面のCSP、root以外での実行、要らないものが無いこと、1GB以下)。Dev ContainerにはDockerが無いため、イメージの確認はCIで行う(Dockerのあるホスト側でも同じスクリプトを使える)
 
 ### CI/CD(GitHub Actions)
